@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS-X — Rumman Saqib</title>
+<meta name="description" content="JARVIS-X by Rumman Saqib: a voice assistant for hands-free navigation, search and file management, running in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1020;--panel:#121A2E;--line:#243050;--ink:#E7ECF8;--muted:#8E9BBB;--accent:#7C5CFF;--accent2:#22D3EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#1C1550,transparent),var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:26px 0 8px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+h1{font-size:clamp(28px,4.6vw,44px);letter-spacing:-.025em;line-height:1.05}
+h1 small{display:block;font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:6px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font:600 15px Figtree,sans-serif;text-decoration:none;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:18px 0 30px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:20px}
+.orb-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0 18px}
+.orb{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#B4A2FF,var(--accent) 45%,#2A1A80 75%);box-shadow:0 0 0 10px rgba(124,92,255,.12),0 0 60px rgba(124,92,255,.5);display:grid;place-items:center;color:#fff;transition:transform .2s}
+.orb svg{width:52px;height:52px}
+.orb:active{transform:scale(.95)}
+.orb.on{animation:breathe 1.2s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#A5F3FC,var(--accent2) 45%,#0E5363 75%);box-shadow:0 0 0 12px rgba(34,211,238,.15),0 0 70px rgba(34,211,238,.6)}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.hint{color:var(--muted);font-size:14px;text-align:center}
+.log{height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:15px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:#1A2440;border-bottom-left-radius:4px}
+.bot a.go{display:inline-flex;margin-top:8px;padding:7px 12px;border-radius:999px;background:var(--accent2);color:#04232B;font-weight:700;text-decoration:none}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;height:46px;border-radius:999px;border:1.5px solid var(--line);background:#0E1528;color:var(--ink);padding:0 16px;font:16px Figtree,sans-serif}
+input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chips button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px Figtree,sans-serif;cursor:pointer}
+.chips button:hover{border-color:var(--accent2)}
+.fs h2{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.path{font:13px "JetBrains Mono",monospace;color:var(--accent2)}
+.tree{font:14px/1.9 "JetBrains Mono",monospace;min-height:120px}
+.tree div{display:flex;gap:8px;align-items:center}
+.empty{color:var(--muted)}
+.cmds{margin-top:16px;color:var(--muted);font-size:14px;line-height:1.7}
+.cmds b{color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 0 26px}
+.grid>*{min-width:0}.msg{overflow-wrap:anywhere}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.log{height:300px}}
+@media (max-width:420px){.orb{width:120px;height:120px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>JARVIS-X<small>AI voice assistant · speech recognition + NLP command parsing</small></h1>
+  <div class="links">
+    <a class="btn primary" href="https://github.com/rummansaqib/jarvis-x" target="_blank" rel="noopener">View Python source</a>
+    <a class="btn" href="https://rummansaqib.com/#projects">Portfolio</a>
+  </div>
+</header>
+<div class="grid">
+  <div class="card">
+    <div class="orb-wrap">
+      <button class="orb" id="mic" type="button" aria-label="Start listening"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08A7 7 0 0 0 19 11Z"/></svg></button>
+      <p class="hint" id="hint">Tap the orb and speak, or type a command below.</p>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <form id="f"><input id="cmd" placeholder="Type a command, e.g. open youtube" autocomplete="off"><button class="btn primary">Send</button></form>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="card fs">
+    <h2>Workspace <span class="path" id="path">/</span></h2>
+    <div class="tree" id="tree"></div>
+    <div class="cmds"><b>Try saying:</b><br>open youtube · search for python courses · play coke studio · what time is it · what's the date · create folder projects · create file notes.txt · add buy milk to notes.txt · read notes.txt · list files · open folder projects · go back · delete file notes.txt · calculate 12 times 8 · tell me a joke</div>
+  </div>
+</div>
+</div>
+<footer>Built by Rumman Saqib · voice input works in Chrome and Edge · <a href="https://rummansaqib.com">rummansaqib.com</a></footer>
+<script>
+(function(){
+const SITES={youtube:'https://www.youtube.com',google:'https://www.google.com',github:'https://github.com/rummansaqib',linkedin:'https://www.linkedin.com/in/rumman-saqib',gmail:'https://mail.google.com',stackoverflow:'https://stackoverflow.com',whatsapp:'https://web.whatsapp.com',maps:'https://maps.google.com',portfolio:'https://rummansaqib.com'};
+const JOKES=['Why do programmers prefer dark mode? Because light attracts bugs.','I told my computer I needed a break, and it said: no problem, I\'ll go to sleep.','There are 10 kinds of people: those who understand binary and those who don\'t.'];
+const OPS={'multiplied by':'*','divided by':'/',plus:'+',minus:'-',times:'*',into:'*',over:'/'};
+const $=id=>document.getElementById(id),log=$('log');
+let fs;try{fs=JSON.parse(localStorage.getItem('jarvis-fs'))}catch(e){}
+fs=fs||{type:'dir',children:{projects:{type:'dir',children:{}},'readme.txt':{type:'file',text:'Welcome to the JARVIS-X workspace.'}}};
+let cwd=[];
+const save=()=>{try{localStorage.setItem('jarvis-fs',JSON.stringify(fs))}catch(e){}};
+const node=path=>path.reduce((n,k)=>n&&n.children&&n.children[k],fs);
+const here=()=>node(cwd);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderTree(){
+  $('path').textContent='/'+cwd.join('/');
+  const items=Object.entries(here().children).sort((a,b)=>(a[1].type===b[1].type?a[0].localeCompare(b[0]):a[1].type==='dir'?-1:1));
+  $('tree').innerHTML=items.length?items.map(([k,v])=>`<div>${v.type==='dir'?'📁':'📄'} ${esc(k)}</div>`).join(''):'<div class="empty">This folder is empty.</div>';
+}
+function add(text,who,html){const d=document.createElement('div');d.className='msg '+who;if(html)d.innerHTML=html;else d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function say(text,link){
+  add(text,'bot',link?esc(text)+`<br><a class="go" href="${link.url}" target="_blank" rel="noopener">${esc(link.label)} ↗</a>`:null);
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1.05;speechSynthesis.speak(u);}catch(e){}
+}
+function open(url,label,viaClick){let w=null;if(viaClick){try{w=window.open(url,'_blank','noopener')}catch(e){}}say(w?'Opening '+label+'.':'Here you go — tap to open '+label+'.',w?null:{url,label:'Open '+label});}
+const clean=s=>s.trim().replace(/[.?!]+$/,'');
+function handle(raw,viaClick){
+  const cmd=clean(raw.toLowerCase());if(!cmd)return;add(raw,'me');
+  let m;const dir=here().children;
+  if(['stop','exit','quit','goodbye'].includes(cmd))return say('Goodbye, Rumman. Tap the orb whenever you need me.');
+  if((m=cmd.match(/^(?:open|launch) (?:the )?(\w+)$/))&&SITES[m[1]])return open(SITES[m[1]],m[1][0].toUpperCase()+m[1].slice(1),viaClick);
+  if(m=cmd.match(/^(?:search(?: for)?|google) (.+)/))return open('https://www.google.com/search?q='+encodeURIComponent(m[1]),'Google results for "'+m[1]+'"',viaClick);
+  if(m=cmd.match(/^(?:play|youtube) (.+)/))return open('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]),'YouTube results for "'+m[1]+'"',viaClick);
+  if(m=cmd.match(/^(?:calculate|what is|what's) ([\d\s.]+(?:plus|minus|times|into|multiplied by|divided by|over)[\d\s.]+)$/)){
+    let e=m[1];for(const [w,o] of Object.entries(OPS))e=e.split(w).join(o);
+    if(/^[\d\s.+\-*/]+$/.test(e)){const nums=e.match(/[\d.]+/g).map(Number),op=e.match(/[+\-*/]/)[0];const r={'+':nums[0]+nums[1],'-':nums[0]-nums[1],'*':nums[0]*nums[1],'/':nums[1]===0?NaN:nums[0]/nums[1]}[op];return say(isNaN(r)?"I can't divide by zero.":"That's "+(+r.toFixed(4)));}
+  }
+  if(/\btime\b/.test(cmd))return say("It's "+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));
+  if(/\b(date|day|today)\b/.test(cmd))return say('Today is '+new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  if(m=cmd.match(/^create (?:a )?folder (?:named |called )?(.+)/)){if(dir[m[1]])return say(m[1]+' already exists.');dir[m[1]]={type:'dir',children:{}};save();renderTree();return say('Folder '+m[1]+' created.');}
+  if(m=cmd.match(/^create (?:a )?file (?:named |called )?(.+)/)){if(dir[m[1]])return say(m[1]+' already exists.');dir[m[1]]={type:'file',text:''};save();renderTree();return say('File '+m[1]+' created.');}
+  if(m=cmd.match(/^(?:write|add) (.+) (?:to|in) (?:file )?(.+)/)){const f=dir[m[2]];if(!f||f.type!=='file')return say("I can't find a file called "+m[2]+'.');f.text+=(f.text?'\n':'')+m[1];save();return say('Added to '+m[2]+'.');}
+  if(m=cmd.match(/^(?:read|show) (?:file )?(.+)/)){const f=dir[m[1]];return say(f&&f.type==='file'?(f.text||m[1]+' is empty.'):"I can't find that file.");}
+  if(m=cmd.match(/^delete (?:the )?(?:file|folder) (.+)/)){if(!dir[m[1]])return say("That doesn't exist.");delete dir[m[1]];save();renderTree();return say('Deleted '+m[1]+'.');}
+  if(['list files','show files','list folder',"what's here",'what is here'].includes(cmd)){const k=Object.keys(dir).sort();return say(k.length?'I found: '+k.join(', '):'This folder is empty.');}
+  if(m=cmd.match(/^(?:open|go to) folder (.+)/)){if(dir[m[1]]&&dir[m[1]].type==='dir'){cwd.push(m[1]);renderTree();return say('Now in '+m[1]+'.');}return say("I can't find that folder.");}
+  if(['go back','back','up'].includes(cmd)){cwd.pop();renderTree();return say('Okay.');}
+  if(cmd.includes('joke'))return say(JOKES[Math.floor(Math.random()*JOKES.length)]);
+  if(cmd.includes('your name')||cmd.includes('who are you'))return say("I'm JARVIS-X, Rumman's voice assistant.");
+  if(/^(hi|hello|hey|salam|assalam)/.test(cmd))return say('Hello! Try "open youtube" or "list files".');
+  say("Sorry, I don't know that one yet. Try \"open youtube\", \"list files\" or \"what time is it\".");
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();handle($('cmd').value,true);$('cmd').value='';});
+['open youtube','search for python courses','what time is it','list files','create file notes.txt','add buy milk to notes.txt','read notes.txt','calculate 12 times 8','tell me a joke'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>handle(c,true);$('chips').appendChild(b);});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+if(!SR){$('hint').textContent='Voice input needs Chrome or Edge. You can still type commands below.';}
+$('mic').onclick=()=>{
+  if(!SR){say('Voice input needs Chrome or Edge, but you can type any command below.');return;}
+  if(listening){rec.stop();return;}
+  rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=true;$('mic').classList.add('on');$('hint').textContent='Listening… speak now';};
+  rec.onresult=e=>handle(e.results[0][0].transcript,false);
+  rec.onerror=e=>{say(e.error==='not-allowed'?'Microphone access was blocked. Allow it in your browser settings.':e.error==='no-speech'?"I didn't hear anything. Try again.":'Voice error: '+e.error);};
+  rec.onend=()=>{listening=false;$('mic').classList.remove('on');$('hint').textContent='Tap the orb and speak, or type a command below.';};
+  try{rec.start();}catch(e){}
+};
+renderTree();
+const h=new Date().getHours();add((h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. How can I help?','bot');
+})();
+</script>
+</body>
+</html>
